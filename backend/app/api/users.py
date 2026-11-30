@@ -282,9 +282,8 @@ async def oidc_callback(
         roles = [UserRole(r.strip()) for r in roles_raw.split(",") if r.strip()]
     elif isinstance(roles_raw, list):
         roles = [
-            UserRole(r) if isinstance(r, str) else UserRole.VIEWER
+            UserRole(r) if isinstance(r, str) and r in [e.value for e in UserRole] else UserRole.VIEWER
             for r in roles_raw
-            if r in [e.value for e in UserRole]
         ]
     else:
         roles = [UserRole.VIEWER]
