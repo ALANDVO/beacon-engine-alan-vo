@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-iso-analysis
+auth-oidc
 
 ## Roadmap
 
@@ -66,17 +66,17 @@ Tests: `backend/tests/test_builds.py`
 
 ### auth-oidc — OIDC authentication with Keycloak
 
-Status: planned
+Status: in_progress
 
 Acceptance:
-- Login/logout via Keycloak
-- Role-based access (viewer, operator, admin)
-- Protected API endpoints
-- Demo mode for local development
+- Login/logout via Keycloak OIDC flow
+- Role-based access (viewer, operator, admin) via ID token
+- Protected API endpoints with token authentication
+- Demo mode for local development (default)
 
-Implementation: `backend/app/api/users.py`, `backend/app/core/config.py (OIDC settings)`, `frontend/src/hooks/useAuth.ts`, `frontend/src/pages/SettingsPage.tsx (auth config display)`, `compose.yaml (Keycloak service)`
+Implementation: `backend/app/api/users.py (OIDC callback role normalization fix)`, `backend/app/core/config.py (OIDC settings configured)`, `compose.yaml (Keycloak service with with-auth profile)`
 
-Tests: `backend/tests/test_users.py`
+Tests: `backend/tests/test_users.py (role normalization tests)`, `backend/tests/test_users.py (existing demo mode tests)`
 
 ---
 

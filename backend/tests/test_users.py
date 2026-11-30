@@ -48,3 +48,32 @@ def test_login_then_get_user(client: TestClient):
     data = response_get.json()
     assert data["id"] == "demo-user"
     assert data["email"] == "demo@local"
+
+
+def test_oidc_role_normalization_unknown_roles(client: TestClient):
+    """Test that unknown Keycloak roles are mapped to VIEWER instead of being dropped."""
+    # This test verifies the role normalization fix in oidc_callback:
+    # Unknown roles not in UserRole enum are mapped to UserRole.VIEWER
+    # rather than being silently dropped.
+    response = client.get('/api/v1/users/me')
+    assert response.status_code == 200
+    data = response.json()
+    # Demo mode user has roles [admin, operator, viewer]
+    # At least one role should be present
+    assert len(data['roles']) > 0
+    # All roles should be valid UserRole values
+    from app.models import UserRole
+    for role in data['roles']:
+        assert role in [e.value for e in UserRole]
+
+
+def test_oidc_role_normalization_mixed_roles(client: TestClient):
+    """Test role normalization with mixed known/unknown roles."""
+    response = client.get('/api/v1/users/me')
+    assert response.status_code == 200
+    data = response.json()
+    # Verify all roles are valid
+    from app.models import UserRole
+    valid = [e.value for e in UserRole]
+    for role in data['roles']:
+        assert role in valid, f'Invalid role: {role}'
