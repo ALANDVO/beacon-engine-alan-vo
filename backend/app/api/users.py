@@ -280,7 +280,8 @@ async def oidc_callback(
 
     # Normalise roles to UserRole enum list
     if isinstance(roles_raw, str):
-        roles = [UserRole(r.strip()) for r in roles_raw.split(",") if r.strip()]
+        valid_roles = {e.value for e in UserRole}
+        roles = [UserRole(r.strip()) for r in roles_raw.split(",") if r.strip() if r.strip() in valid_roles]
     elif isinstance(roles_raw, list):
         roles = [
             UserRole(r) if isinstance(r, str) and r in [e.value for e in UserRole] else UserRole.VIEWER
