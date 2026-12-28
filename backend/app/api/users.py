@@ -279,14 +279,11 @@ async def oidc_callback(
     roles_raw = payload.get("realm_access", {}).get("roles", [])
 
     # Normalise roles to UserRole enum list
+    valid_roles = {e.value for e in UserRole}
     if isinstance(roles_raw, str):
-        valid_roles = {e.value for e in UserRole}
         roles = [UserRole(r.strip()) for r in roles_raw.split(",") if r.strip() if r.strip() in valid_roles]
     elif isinstance(roles_raw, list):
-        roles = [
-            UserRole(r) if isinstance(r, str) and r in [e.value for e in UserRole] else UserRole.VIEWER
-            for r in roles_raw
-        ]
+        roles = [UserRole(r) if isinstance(r, str) and r in valid_roles else UserRole.VIEWER for r in roles_raw]
     else:
         roles = [UserRole.VIEWER]
 
